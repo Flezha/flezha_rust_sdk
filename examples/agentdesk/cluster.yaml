@@ -1,6 +1,6 @@
-# A second controller and its runner beside compose.yaml's, the two controllers one cluster,
-# and a PostgreSQL database both keep a copy of their state in. Used with compose.yaml:
-# COMPOSE_FILE=compose.yaml:cluster.yaml.
+# A second controller and a runner that lists both controllers, beside compose.yaml's, the two
+# controllers one cluster, and a PostgreSQL database both keep a copy of their state in. Used
+# with compose.yaml: COMPOSE_FILE=compose.yaml:cluster.yaml.
 services:
   controller:
     environment: &cluster
@@ -11,6 +11,8 @@ services:
       FLEZHA_DURABILITY_PG_HOST: postgres
       FLEZHA_DURABILITY_PG_PASSWORD_ENV: DURABILITY_PASSWORD
       DURABILITY_PASSWORD: ${DURABILITY_PASSWORD:?set DURABILITY_PASSWORD}
+      FLEZHA_TRANSPORTS: quic
+      FLEZHA_TRANSPORT_AUTH: "off"
     networks:
       default:
         aliases: [controller.agentdesk]    # a node name needs a host name with a dot
@@ -29,7 +31,6 @@ services:
       - "127.0.0.1:8081:8080"              # the gateway's HTTP port, when it runs here
     volumes:
       - app_data_2:/flezha/storage/app
-      - sockets_2:/flezha/storage/app/sockets
     networks:
       default:
         aliases: [controller-2.agentdesk]
@@ -39,9 +40,9 @@ services:
   runner-2:
     build: .
     environment:
-      FLEZHA_SOCKET_FILES_PATH: /flezha/storage/app/sockets
-    volumes:
-      - sockets_2:/flezha/storage/app/sockets
+      FLEZHA_TRANSPORT: quic
+      FLEZHA_QUIC_ADDRESSES: controller-2:4433,controller:4433   # one of the two; the other when that one stops
+      FLEZHA_TRANSPORT_AUTH: "off"
     depends_on:
       controller-2:
         condition: service_healthy
@@ -55,10 +56,10 @@ services:
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "flezha"]
       interval: 2s
+      start_period: 120s                   # its first start creates the database
     volumes:
       - durable:/var/lib/postgresql/data
 
 volumes:
   app_data_2:
-  sockets_2:
   durable:

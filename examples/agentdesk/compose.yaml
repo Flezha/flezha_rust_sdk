@@ -1,22 +1,23 @@
-# agentdesk in Docker Compose: one controller and one runner.
+# agentdesk in Docker Compose: one controller and one runner, connected over QUIC.
 services:
   controller:
     build: controller
     environment:
       FLEZHA_AUTHZ_ENABLED: "false"
       FLEZHA_DURABILITY_BACKEND: none
+      FLEZHA_TRANSPORTS: quic
+      FLEZHA_TRANSPORT_AUTH: "off"         # one machine: no certificates to set up
     ports:
       - "127.0.0.1:8080:8080"              # the gateway's HTTP port, on this machine only
     volumes:
       - app_data:/flezha/storage/app
-      - sockets:/flezha/storage/app/sockets
 
   runner:
     build: .
     environment:
-      FLEZHA_SOCKET_FILES_PATH: /flezha/storage/app/sockets
-    volumes:
-      - sockets:/flezha/storage/app/sockets
+      FLEZHA_TRANSPORT: quic
+      FLEZHA_QUIC_ADDRESSES: controller:4433
+      FLEZHA_TRANSPORT_AUTH: "off"
     depends_on:
       controller:
         condition: service_healthy
@@ -24,4 +25,3 @@ services:
 
 volumes:
   app_data:
-  sockets:
