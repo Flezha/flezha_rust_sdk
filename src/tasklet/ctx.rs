@@ -61,12 +61,13 @@ pub struct Ctx<'a, S: Tasklet> {
     part: PartRoute<'a>,
     part_sequence: Cell<u32>,
     /// Which hook runs, the offset an undo's iteration took, the effects asked
-    /// for so far by name, whether one's function is running, and where they
-    /// are kept.
+    /// for so far by name, whether one's function is running, the names that
+    /// ran beside another call, and where they are kept.
     phase: Phase,
     undo_offset: Option<u64>,
     effect_ordinals: RefCell<Vec<(String, u32)>>,
     in_effect: Cell<bool>,
+    beside: RefCell<Vec<String>>,
     /// The testing harness's results, which stand in for the controller's.
     #[cfg(any(test, feature = "testing"))]
     harness_effects: Option<&'a RefCell<effect::HarnessEffects>>,
@@ -233,6 +234,7 @@ impl<'a, S: Tasklet> Ctx<'a, S> {
             undo_offset: None,
             effect_ordinals: RefCell::new(Vec::new()),
             in_effect: Cell::new(false),
+            beside: RefCell::new(Vec::new()),
             #[cfg(any(test, feature = "testing"))]
             harness_effects: None,
         }

@@ -1320,6 +1320,7 @@ pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::timer_after(&self, core::time::D
 pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::timer_at_event_time(&self, u64) -> core::result::Result<u64, flezha_runner::tasklet::error::TaskletError>
 impl<'a, S: flezha_runner::tasklet::Tasklet> flezha_runner::tasklet::ctx::Ctx<'a, S>
 pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::effect<T, E>(&self, &str, impl core::ops::function::FnOnce() -> core::result::Result<T, E>) -> core::result::Result<T, E> where T: serde_core::ser::Serialize + serde_core::de::DeserializeOwned, E: core::convert::From<flezha_runner::tasklet::error::TaskletError>
+pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::effects<N, T, E, F>(&self, impl core::iter::traits::collect::IntoIterator<Item = (N, F)>) -> core::result::Result<alloc::vec::Vec<T>, E> where N: core::convert::AsRef<str>, T: serde_core::ser::Serialize + serde_core::de::DeserializeOwned + core::marker::Send, E: core::convert::From<flezha_runner::tasklet::error::TaskletError> + core::marker::Send, F: core::ops::function::FnOnce() -> core::result::Result<T, E> + core::marker::Send
 impl<'a, S> !core::marker::Freeze for flezha_runner::tasklet::ctx::Ctx<'a, S>
 impl<'a, S> !core::marker::Send for flezha_runner::tasklet::ctx::Ctx<'a, S>
 impl<'a, S> !core::marker::Sync for flezha_runner::tasklet::ctx::Ctx<'a, S>
@@ -1695,6 +1696,7 @@ pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::timer_after(&self, core::time::D
 pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::timer_at_event_time(&self, u64) -> core::result::Result<u64, flezha_runner::tasklet::error::TaskletError>
 impl<'a, S: flezha_runner::tasklet::Tasklet> flezha_runner::tasklet::ctx::Ctx<'a, S>
 pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::effect<T, E>(&self, &str, impl core::ops::function::FnOnce() -> core::result::Result<T, E>) -> core::result::Result<T, E> where T: serde_core::ser::Serialize + serde_core::de::DeserializeOwned, E: core::convert::From<flezha_runner::tasklet::error::TaskletError>
+pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::effects<N, T, E, F>(&self, impl core::iter::traits::collect::IntoIterator<Item = (N, F)>) -> core::result::Result<alloc::vec::Vec<T>, E> where N: core::convert::AsRef<str>, T: serde_core::ser::Serialize + serde_core::de::DeserializeOwned + core::marker::Send, E: core::convert::From<flezha_runner::tasklet::error::TaskletError> + core::marker::Send, F: core::ops::function::FnOnce() -> core::result::Result<T, E> + core::marker::Send
 impl<'a, S> !core::marker::Freeze for flezha_runner::tasklet::ctx::Ctx<'a, S>
 impl<'a, S> !core::marker::Send for flezha_runner::tasklet::ctx::Ctx<'a, S>
 impl<'a, S> !core::marker::Sync for flezha_runner::tasklet::ctx::Ctx<'a, S>
@@ -2549,6 +2551,7 @@ pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::timer_after(&self, core::time::D
 pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::timer_at_event_time(&self, u64) -> core::result::Result<u64, flezha_runner::tasklet::error::TaskletError>
 impl<'a, S: flezha_runner::tasklet::Tasklet> flezha_runner::tasklet::ctx::Ctx<'a, S>
 pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::effect<T, E>(&self, &str, impl core::ops::function::FnOnce() -> core::result::Result<T, E>) -> core::result::Result<T, E> where T: serde_core::ser::Serialize + serde_core::de::DeserializeOwned, E: core::convert::From<flezha_runner::tasklet::error::TaskletError>
+pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::effects<N, T, E, F>(&self, impl core::iter::traits::collect::IntoIterator<Item = (N, F)>) -> core::result::Result<alloc::vec::Vec<T>, E> where N: core::convert::AsRef<str>, T: serde_core::ser::Serialize + serde_core::de::DeserializeOwned + core::marker::Send, E: core::convert::From<flezha_runner::tasklet::error::TaskletError> + core::marker::Send, F: core::ops::function::FnOnce() -> core::result::Result<T, E> + core::marker::Send
 impl<'a, S> !core::marker::Freeze for flezha_runner::tasklet::ctx::Ctx<'a, S>
 impl<'a, S> !core::marker::Send for flezha_runner::tasklet::ctx::Ctx<'a, S>
 impl<'a, S> !core::marker::Sync for flezha_runner::tasklet::ctx::Ctx<'a, S>

@@ -1,7 +1,8 @@
 //! `ctx.effect` (`recorded-effects`) from the tasklet's side: a first run keeps
 //! its result through the controller, a kept result is served without running
 //! the function, the first result the controller kept wins, an invocation with
-//! no input-log offset only runs the function, and the refusals.
+//! no input-log offset only runs the function, calls run side by side through
+//! `ctx.effects`, and the refusals.
 
 use super::spawn::{capture_control_requests, NullSink};
 use super::ProbeCell;
@@ -142,4 +143,62 @@ fn the_refusals_name_their_rule_and_a_failing_function_keeps_nothing() {
     );
     let too_large = TaskletError::Effect(flz_core::Code::EffectTooLarge.with([]));
     assert!(too_large.is_non_retryable());
+}
+
+#[test]
+fn calls_run_side_by_side_and_a_re_run_is_served_each() {
+    let _guard = crate::runner::env_test_guard();
+    let rx = capture_control_requests();
+    let cell_id = identity("effect_side_by_side");
+    let mut sink = NullSink;
+    let mut cell = ProbeCell::default();
+    let answers = [answer_next(rx.clone(), None), answer_next(rx, None)];
+    let ctx = cell.ctx(&mut sink, 0, 0, &cell_id).taking(Some(6));
+    // Each function waits for the other, so the two only finish side by side.
+    let both = &std::sync::Barrier::new(2);
+    let call = |name: &'static str| {
+        move || -> Result<String, TaskletError> {
+            both.wait();
+            Ok(name.to_string())
+        }
+    };
+    let ran = ctx.effects([("model", call("model")), ("tool", call("tool"))]);
+    assert_eq!(ran.unwrap(), ["model", "tool"]);
+    let mut sent = answers.map(|answer| answer.join().expect("the answer").name);
+    sent.sort();
+    assert_eq!(sent, ["model", "tool"]);
+
+    let again: Result<String, TaskletError> = ctx.effect("model", || Ok("again".into()));
+    assert_eq!(
+        again.unwrap_err().code(),
+        "effect.nested",
+        "it ran beside another"
+    );
+    let twice = ctx.effects([("dup", call("dup")), ("dup", call("dup"))]);
+    assert_eq!(
+        twice.unwrap_err().code(),
+        "effect.nested",
+        "a name twice in the list"
+    );
+
+    // A re-run after a bind is served both results and runs nothing.
+    let rebound = identity("effect_side_by_side_rebound");
+    let origin = flz_core::origin::InvocationOrigin {
+        cell_identity: &rebound,
+        offset: Some(6),
+    };
+    let kept = |name: &str| flz_core::pb::EffectResult {
+        identity: origin.effect_identity(flz_core::origin::Phase::Run, name, 0),
+        offset: 6,
+        payload: format!("\"kept {name}\"").into_bytes(),
+        cell_identity: rebound.clone(),
+        ..Default::default()
+    };
+    flz_core::effect_result::landed(vec![kept("model"), kept("tool")]);
+    let mut sink = NullSink;
+    let mut cell = ProbeCell::default();
+    let ctx = cell.ctx(&mut sink, 0, 0, &rebound).taking(Some(6));
+    let never = || -> Result<String, TaskletError> { panic!("a kept result runs nothing") };
+    let served = ctx.effects([("model", never), ("tool", never)]);
+    assert_eq!(served.unwrap(), ["kept model", "kept tool"]);
 }

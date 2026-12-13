@@ -248,10 +248,11 @@ impl Relay for SyncDurableSteps {
     }
 }
 
-// `effect_block_steps`: the one tasklet calls an outside function through
-// `ctx.effect`, then blocks until released. The input names a file the
-// function appends one line to per run, so a SIGKILL after the effect and a
-// resume on a released runner shows whether the function ran again.
+// `effect_block_steps`: the one tasklet makes two outside calls side by side
+// through `ctx.effects`, the second blocking in its function until released.
+// The input names a file each function appends one line to per run, so a
+// SIGKILL after the first was kept and a resume on a released runner shows
+// whether either ran again.
 fn count_run(path: &str) -> Result<String, TaskletError> {
     use std::io::Write;
     let mut runs = std::fs::OpenOptions::new()
@@ -264,8 +265,16 @@ fn count_run(path: &str) -> Result<String, TaskletError> {
 }
 
 stateless_step!(EffectBlock, "effect_block", |input, ctx| {
-    ctx.effect("model", || count_run(&input))?;
-    block_until_released();
+    let input = input.as_str();
+    let call = |blocks: bool| {
+        move || {
+            if blocks {
+                block_until_released();
+            }
+            count_run(input)
+        }
+    };
+    ctx.effects([("model", call(false)), ("search", call(true))])?;
     Ok(())
 });
 
