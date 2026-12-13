@@ -202,6 +202,13 @@ pub(crate) fn default_entry_wrap<T: DeserializeOwned + Send + Sync + 'static>(
             Arc::new(|bytes: Vec<u8>| Ok(Arc::new(bytes) as Arc<dyn Any + Send + Sync>)),
             false,
         )
+    } else if TypeId::of::<T>() == TypeId::of::<crate::Routed>() {
+        (
+            Arc::new(|bytes: Vec<u8>| {
+                Ok(Arc::new(crate::Routed::sent(bytes)) as Arc<dyn Any + Send + Sync>)
+            }),
+            false,
+        )
     } else if TypeId::of::<T>() == TypeId::of::<String>() {
         (
             Arc::new(|bytes: Vec<u8>| match String::from_utf8(bytes) {

@@ -297,6 +297,7 @@ pub fn flezha_runner::CallTarget::channel(self, impl core::convert::Into<alloc::
 pub fn flezha_runner::CallTarget::create(self, bool) -> Self
 pub fn flezha_runner::CallTarget::factory(impl core::convert::Into<alloc::string::String>) -> Self
 pub fn flezha_runner::CallTarget::id(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn flezha_runner::CallTarget::routed<I: core::convert::Into<alloc::string::String>>(impl core::iter::traits::collect::IntoIterator<Item = I>) -> Self
 impl core::clone::Clone for flezha_runner::CallTarget
 pub fn flezha_runner::CallTarget::clone(&self) -> flezha_runner::CallTarget
 impl core::cmp::Eq for flezha_runner::CallTarget
@@ -345,6 +346,61 @@ pub unsafe fn flezha_runner::CallTarget::drop(usize)
 pub unsafe fn flezha_runner::CallTarget::init(<T as crossbeam_epoch::atomic::Pointable>::Init) -> usize
 impl<T> tracing::instrument::Instrument for flezha_runner::CallTarget
 impl<T> tracing::instrument::WithSubscriber for flezha_runner::CallTarget
+pub struct flezha_runner::channel::Callable
+pub flezha_runner::channel::Callable::argument: core::option::Option<alloc::string::String>
+pub flezha_runner::channel::Callable::channel: alloc::string::String
+pub flezha_runner::channel::Callable::description: alloc::string::String
+pub flezha_runner::channel::Callable::factory: alloc::string::String
+pub flezha_runner::channel::Callable::input_schema: serde_json::value::Value
+pub flezha_runner::channel::Callable::name: alloc::string::String
+impl core::clone::Clone for flezha_runner::Callable
+pub fn flezha_runner::Callable::clone(&self) -> flezha_runner::Callable
+impl core::cmp::PartialEq for flezha_runner::Callable
+pub fn flezha_runner::Callable::eq(&self, &flezha_runner::Callable) -> bool
+impl core::fmt::Debug for flezha_runner::Callable
+pub fn flezha_runner::Callable::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for flezha_runner::Callable
+impl<'de> serde_core::de::Deserialize<'de> for flezha_runner::Callable
+pub fn flezha_runner::Callable::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for flezha_runner::Callable
+impl core::marker::Send for flezha_runner::Callable
+impl core::marker::Sync for flezha_runner::Callable
+impl core::marker::Unpin for flezha_runner::Callable
+impl core::marker::UnsafeUnpin for flezha_runner::Callable
+impl core::panic::unwind_safe::RefUnwindSafe for flezha_runner::Callable
+impl core::panic::unwind_safe::UnwindSafe for flezha_runner::Callable
+impl<T, U> core::convert::Into<U> for flezha_runner::Callable where U: core::convert::From<T>
+pub fn flezha_runner::Callable::into(self) -> U
+impl<T, U> core::convert::TryFrom<U> for flezha_runner::Callable where U: core::convert::Into<T>
+pub type flezha_runner::Callable::Error = core::convert::Infallible
+pub fn flezha_runner::Callable::try_from(U) -> core::result::Result<T, <T as core::convert::TryFrom<U>>::Error>
+impl<T, U> core::convert::TryInto<U> for flezha_runner::Callable where U: core::convert::TryFrom<T>
+pub type flezha_runner::Callable::Error = <U as core::convert::TryFrom<T>>::Error
+pub fn flezha_runner::Callable::try_into(self) -> core::result::Result<U, <U as core::convert::TryFrom<T>>::Error>
+impl<T> alloc::borrow::ToOwned for flezha_runner::Callable where T: core::clone::Clone
+pub type flezha_runner::Callable::Owned = T
+pub fn flezha_runner::Callable::clone_into(&self, &mut T)
+pub fn flezha_runner::Callable::to_owned(&self) -> T
+impl<T> core::any::Any for flezha_runner::Callable where T: 'static + ?core::marker::Sized
+pub fn flezha_runner::Callable::type_id(&self) -> core::any::TypeId
+impl<T> core::borrow::Borrow<T> for flezha_runner::Callable where T: ?core::marker::Sized
+pub fn flezha_runner::Callable::borrow(&self) -> &T
+impl<T> core::borrow::BorrowMut<T> for flezha_runner::Callable where T: ?core::marker::Sized
+pub fn flezha_runner::Callable::borrow_mut(&mut self) -> &mut T
+impl<T> core::clone::CloneToUninit for flezha_runner::Callable where T: core::clone::Clone
+pub unsafe fn flezha_runner::Callable::clone_to_uninit(&self, *mut u8)
+impl<T> core::convert::From<T> for flezha_runner::Callable
+pub fn flezha_runner::Callable::from(T) -> T
+impl<T> crossbeam_epoch::atomic::Pointable for flezha_runner::Callable
+pub type flezha_runner::Callable::Init = T
+pub const flezha_runner::Callable::ALIGN: usize
+pub unsafe fn flezha_runner::Callable::deref<'a>(usize) -> &'a T
+pub unsafe fn flezha_runner::Callable::deref_mut<'a>(usize) -> &'a mut T
+pub unsafe fn flezha_runner::Callable::drop(usize)
+pub unsafe fn flezha_runner::Callable::init(<T as crossbeam_epoch::atomic::Pointable>::Init) -> usize
+impl<T> serde_core::de::DeserializeOwned for flezha_runner::Callable where T: for<'de> serde_core::de::Deserialize<'de>
+impl<T> tracing::instrument::Instrument for flezha_runner::Callable
+impl<T> tracing::instrument::WithSubscriber for flezha_runner::Callable
 pub struct flezha_runner::channel::ChannelBuilder
 impl flezha_runner::channel::builder::ChannelBuilder
 pub fn flezha_runner::channel::builder::ChannelBuilder::input<T: serde_core::de::DeserializeOwned + core::marker::Send + core::marker::Sync + 'static>(&self, &'static str) -> flezha_runner::EntryStream<'_, T>
@@ -560,6 +616,68 @@ pub unsafe fn flezha_runner::Response<Req, Ans>::drop(usize)
 pub unsafe fn flezha_runner::Response<Req, Ans>::init(<T as crossbeam_epoch::atomic::Pointable>::Init) -> usize
 impl<T> tracing::instrument::Instrument for flezha_runner::Response<Req, Ans>
 impl<T> tracing::instrument::WithSubscriber for flezha_runner::Response<Req, Ans>
+pub struct flezha_runner::channel::Routed
+pub flezha_runner::channel::Routed::channel: alloc::string::String
+pub flezha_runner::channel::Routed::key: core::option::Option<alloc::string::String>
+pub flezha_runner::channel::Routed::relay: alloc::string::String
+pub flezha_runner::channel::Routed::value: serde_json::value::Value
+impl flezha_runner::Routed
+pub fn flezha_runner::Routed::from_tool(&[flezha_runner::Callable], &str, serde_json::value::Value) -> core::result::Result<Self, flz_transport::errors::FlezhaError>
+impl core::clone::Clone for flezha_runner::Routed
+pub fn flezha_runner::Routed::clone(&self) -> flezha_runner::Routed
+impl core::cmp::PartialEq for flezha_runner::Routed
+pub fn flezha_runner::Routed::eq(&self, &flezha_runner::Routed) -> bool
+impl core::default::Default for flezha_runner::Routed
+pub fn flezha_runner::Routed::default() -> flezha_runner::Routed
+impl core::fmt::Debug for flezha_runner::Routed
+pub fn flezha_runner::Routed::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for flezha_runner::Routed
+impl serde_core::ser::Serialize for flezha_runner::Routed
+pub fn flezha_runner::Routed::serialize<S: serde_core::ser::Serializer>(&self, S) -> core::result::Result<<S as serde_core::ser::Serializer>::Ok, <S as serde_core::ser::Serializer>::Error>
+impl<'de> serde_core::de::Deserialize<'de> for flezha_runner::Routed
+pub fn flezha_runner::Routed::deserialize<D: serde_core::de::Deserializer<'de>>(D) -> core::result::Result<Self, <D as serde_core::de::Deserializer>::Error>
+impl core::marker::Freeze for flezha_runner::Routed
+impl core::marker::Send for flezha_runner::Routed
+impl core::marker::Sync for flezha_runner::Routed
+impl core::marker::Unpin for flezha_runner::Routed
+impl core::marker::UnsafeUnpin for flezha_runner::Routed
+impl core::panic::unwind_safe::RefUnwindSafe for flezha_runner::Routed
+impl core::panic::unwind_safe::UnwindSafe for flezha_runner::Routed
+impl<T, U> core::convert::Into<U> for flezha_runner::Routed where U: core::convert::From<T>
+pub fn flezha_runner::Routed::into(self) -> U
+impl<T, U> core::convert::TryFrom<U> for flezha_runner::Routed where U: core::convert::Into<T>
+pub type flezha_runner::Routed::Error = core::convert::Infallible
+pub fn flezha_runner::Routed::try_from(U) -> core::result::Result<T, <T as core::convert::TryFrom<U>>::Error>
+impl<T, U> core::convert::TryInto<U> for flezha_runner::Routed where U: core::convert::TryFrom<T>
+pub type flezha_runner::Routed::Error = <U as core::convert::TryFrom<T>>::Error
+pub fn flezha_runner::Routed::try_into(self) -> core::result::Result<U, <U as core::convert::TryFrom<T>>::Error>
+impl<T> alloc::borrow::ToOwned for flezha_runner::Routed where T: core::clone::Clone
+pub type flezha_runner::Routed::Owned = T
+pub fn flezha_runner::Routed::clone_into(&self, &mut T)
+pub fn flezha_runner::Routed::to_owned(&self) -> T
+impl<T> core::any::Any for flezha_runner::Routed where T: 'static + ?core::marker::Sized
+pub fn flezha_runner::Routed::type_id(&self) -> core::any::TypeId
+impl<T> core::borrow::Borrow<T> for flezha_runner::Routed where T: ?core::marker::Sized
+pub fn flezha_runner::Routed::borrow(&self) -> &T
+impl<T> core::borrow::BorrowMut<T> for flezha_runner::Routed where T: ?core::marker::Sized
+pub fn flezha_runner::Routed::borrow_mut(&mut self) -> &mut T
+impl<T> core::clone::CloneToUninit for flezha_runner::Routed where T: core::clone::Clone
+pub unsafe fn flezha_runner::Routed::clone_to_uninit(&self, *mut u8)
+impl<T> core::convert::From<T> for flezha_runner::Routed
+pub fn flezha_runner::Routed::from(T) -> T
+impl<T> crossbeam_epoch::atomic::Pointable for flezha_runner::Routed
+pub type flezha_runner::Routed::Init = T
+pub const flezha_runner::Routed::ALIGN: usize
+pub unsafe fn flezha_runner::Routed::deref<'a>(usize) -> &'a T
+pub unsafe fn flezha_runner::Routed::deref_mut<'a>(usize) -> &'a mut T
+pub unsafe fn flezha_runner::Routed::drop(usize)
+pub unsafe fn flezha_runner::Routed::init(<T as crossbeam_epoch::atomic::Pointable>::Init) -> usize
+impl<T> flezha_runner::tasklet::change::JournalValue for flezha_runner::Routed where T: serde_core::ser::Serialize + serde_core::de::DeserializeOwned
+pub fn flezha_runner::Routed::from_journal_bytes(&[u8]) -> core::result::Result<Self, alloc::string::String>
+pub fn flezha_runner::Routed::to_journal_bytes(&self) -> core::result::Result<alloc::vec::Vec<u8>, alloc::string::String>
+impl<T> serde_core::de::DeserializeOwned for flezha_runner::Routed where T: for<'de> serde_core::de::Deserialize<'de>
+impl<T> tracing::instrument::Instrument for flezha_runner::Routed
+impl<T> tracing::instrument::WithSubscriber for flezha_runner::Routed
 pub struct flezha_runner::channel::Stream<'b, T, K>
 impl<'b, T: 'static + core::marker::Send + core::marker::Sync, K: flezha_runner::channel::StreamTarget> flezha_runner::Stream<'b, T, K>
 pub fn flezha_runner::Stream<'b, T, K>::filter<F>(self, F) -> Self where F: core::ops::function::Fn(&T) -> bool + core::marker::Send + core::marker::Sync + 'static
@@ -1300,6 +1418,7 @@ pub use flezha_runner::tasklet::clock::ClockKind
 pub mod flezha_runner::tasklet::ctx
 pub struct flezha_runner::tasklet::ctx::Ctx<'a, S: flezha_runner::tasklet::Tasklet>
 impl<'a, S: flezha_runner::tasklet::Tasklet> flezha_runner::tasklet::ctx::Ctx<'a, S>
+pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::callable(&self) -> alloc::vec::Vec<flezha_runner::Callable>
 pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::cancel_timer(&self, flz_core::schema::TimerKind, u64) -> core::result::Result<bool, flezha_runner::tasklet::error::TaskletError>
 pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::cell_key(&self) -> core::option::Option<&str>
 pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::change(&mut self, <S as flezha_runner::tasklet::Tasklet>::Change)
@@ -1676,6 +1795,7 @@ impl<T> tracing::instrument::Instrument for flezha_runner::tasklet::change::Coal
 impl<T> tracing::instrument::WithSubscriber for flezha_runner::tasklet::change::CoalesceKey
 pub struct flezha_runner::tasklet::Ctx<'a, S: flezha_runner::tasklet::Tasklet>
 impl<'a, S: flezha_runner::tasklet::Tasklet> flezha_runner::tasklet::ctx::Ctx<'a, S>
+pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::callable(&self) -> alloc::vec::Vec<flezha_runner::Callable>
 pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::cancel_timer(&self, flz_core::schema::TimerKind, u64) -> core::result::Result<bool, flezha_runner::tasklet::error::TaskletError>
 pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::cell_key(&self) -> core::option::Option<&str>
 pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::change(&mut self, <S as flezha_runner::tasklet::Tasklet>::Change)
@@ -2330,6 +2450,7 @@ pub fn flezha_runner::CallTarget::channel(self, impl core::convert::Into<alloc::
 pub fn flezha_runner::CallTarget::create(self, bool) -> Self
 pub fn flezha_runner::CallTarget::factory(impl core::convert::Into<alloc::string::String>) -> Self
 pub fn flezha_runner::CallTarget::id(impl core::convert::Into<alloc::string::String>) -> Self
+pub fn flezha_runner::CallTarget::routed<I: core::convert::Into<alloc::string::String>>(impl core::iter::traits::collect::IntoIterator<Item = I>) -> Self
 impl core::clone::Clone for flezha_runner::CallTarget
 pub fn flezha_runner::CallTarget::clone(&self) -> flezha_runner::CallTarget
 impl core::cmp::Eq for flezha_runner::CallTarget
@@ -2378,6 +2499,61 @@ pub unsafe fn flezha_runner::CallTarget::drop(usize)
 pub unsafe fn flezha_runner::CallTarget::init(<T as crossbeam_epoch::atomic::Pointable>::Init) -> usize
 impl<T> tracing::instrument::Instrument for flezha_runner::CallTarget
 impl<T> tracing::instrument::WithSubscriber for flezha_runner::CallTarget
+pub struct flezha_runner::Callable
+pub flezha_runner::Callable::argument: core::option::Option<alloc::string::String>
+pub flezha_runner::Callable::channel: alloc::string::String
+pub flezha_runner::Callable::description: alloc::string::String
+pub flezha_runner::Callable::factory: alloc::string::String
+pub flezha_runner::Callable::input_schema: serde_json::value::Value
+pub flezha_runner::Callable::name: alloc::string::String
+impl core::clone::Clone for flezha_runner::Callable
+pub fn flezha_runner::Callable::clone(&self) -> flezha_runner::Callable
+impl core::cmp::PartialEq for flezha_runner::Callable
+pub fn flezha_runner::Callable::eq(&self, &flezha_runner::Callable) -> bool
+impl core::fmt::Debug for flezha_runner::Callable
+pub fn flezha_runner::Callable::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for flezha_runner::Callable
+impl<'de> serde_core::de::Deserialize<'de> for flezha_runner::Callable
+pub fn flezha_runner::Callable::deserialize<__D>(__D) -> core::result::Result<Self, <__D as serde_core::de::Deserializer>::Error> where __D: serde_core::de::Deserializer<'de>
+impl core::marker::Freeze for flezha_runner::Callable
+impl core::marker::Send for flezha_runner::Callable
+impl core::marker::Sync for flezha_runner::Callable
+impl core::marker::Unpin for flezha_runner::Callable
+impl core::marker::UnsafeUnpin for flezha_runner::Callable
+impl core::panic::unwind_safe::RefUnwindSafe for flezha_runner::Callable
+impl core::panic::unwind_safe::UnwindSafe for flezha_runner::Callable
+impl<T, U> core::convert::Into<U> for flezha_runner::Callable where U: core::convert::From<T>
+pub fn flezha_runner::Callable::into(self) -> U
+impl<T, U> core::convert::TryFrom<U> for flezha_runner::Callable where U: core::convert::Into<T>
+pub type flezha_runner::Callable::Error = core::convert::Infallible
+pub fn flezha_runner::Callable::try_from(U) -> core::result::Result<T, <T as core::convert::TryFrom<U>>::Error>
+impl<T, U> core::convert::TryInto<U> for flezha_runner::Callable where U: core::convert::TryFrom<T>
+pub type flezha_runner::Callable::Error = <U as core::convert::TryFrom<T>>::Error
+pub fn flezha_runner::Callable::try_into(self) -> core::result::Result<U, <U as core::convert::TryFrom<T>>::Error>
+impl<T> alloc::borrow::ToOwned for flezha_runner::Callable where T: core::clone::Clone
+pub type flezha_runner::Callable::Owned = T
+pub fn flezha_runner::Callable::clone_into(&self, &mut T)
+pub fn flezha_runner::Callable::to_owned(&self) -> T
+impl<T> core::any::Any for flezha_runner::Callable where T: 'static + ?core::marker::Sized
+pub fn flezha_runner::Callable::type_id(&self) -> core::any::TypeId
+impl<T> core::borrow::Borrow<T> for flezha_runner::Callable where T: ?core::marker::Sized
+pub fn flezha_runner::Callable::borrow(&self) -> &T
+impl<T> core::borrow::BorrowMut<T> for flezha_runner::Callable where T: ?core::marker::Sized
+pub fn flezha_runner::Callable::borrow_mut(&mut self) -> &mut T
+impl<T> core::clone::CloneToUninit for flezha_runner::Callable where T: core::clone::Clone
+pub unsafe fn flezha_runner::Callable::clone_to_uninit(&self, *mut u8)
+impl<T> core::convert::From<T> for flezha_runner::Callable
+pub fn flezha_runner::Callable::from(T) -> T
+impl<T> crossbeam_epoch::atomic::Pointable for flezha_runner::Callable
+pub type flezha_runner::Callable::Init = T
+pub const flezha_runner::Callable::ALIGN: usize
+pub unsafe fn flezha_runner::Callable::deref<'a>(usize) -> &'a T
+pub unsafe fn flezha_runner::Callable::deref_mut<'a>(usize) -> &'a mut T
+pub unsafe fn flezha_runner::Callable::drop(usize)
+pub unsafe fn flezha_runner::Callable::init(<T as crossbeam_epoch::atomic::Pointable>::Init) -> usize
+impl<T> serde_core::de::DeserializeOwned for flezha_runner::Callable where T: for<'de> serde_core::de::Deserialize<'de>
+impl<T> tracing::instrument::Instrument for flezha_runner::Callable
+impl<T> tracing::instrument::WithSubscriber for flezha_runner::Callable
 pub struct flezha_runner::ChannelBuilder
 impl flezha_runner::channel::builder::ChannelBuilder
 pub fn flezha_runner::channel::builder::ChannelBuilder::input<T: serde_core::de::DeserializeOwned + core::marker::Send + core::marker::Sync + 'static>(&self, &'static str) -> flezha_runner::EntryStream<'_, T>
@@ -2531,6 +2707,7 @@ impl<T> tracing::instrument::Instrument for flezha_runner::control::Control
 impl<T> tracing::instrument::WithSubscriber for flezha_runner::control::Control
 pub struct flezha_runner::Ctx<'a, S: flezha_runner::tasklet::Tasklet>
 impl<'a, S: flezha_runner::tasklet::Tasklet> flezha_runner::tasklet::ctx::Ctx<'a, S>
+pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::callable(&self) -> alloc::vec::Vec<flezha_runner::Callable>
 pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::cancel_timer(&self, flz_core::schema::TimerKind, u64) -> core::result::Result<bool, flezha_runner::tasklet::error::TaskletError>
 pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::cell_key(&self) -> core::option::Option<&str>
 pub fn flezha_runner::tasklet::ctx::Ctx<'a, S>::change(&mut self, <S as flezha_runner::tasklet::Tasklet>::Change)
@@ -2891,6 +3068,68 @@ pub unsafe fn flezha_runner::Response<Req, Ans>::drop(usize)
 pub unsafe fn flezha_runner::Response<Req, Ans>::init(<T as crossbeam_epoch::atomic::Pointable>::Init) -> usize
 impl<T> tracing::instrument::Instrument for flezha_runner::Response<Req, Ans>
 impl<T> tracing::instrument::WithSubscriber for flezha_runner::Response<Req, Ans>
+pub struct flezha_runner::Routed
+pub flezha_runner::Routed::channel: alloc::string::String
+pub flezha_runner::Routed::key: core::option::Option<alloc::string::String>
+pub flezha_runner::Routed::relay: alloc::string::String
+pub flezha_runner::Routed::value: serde_json::value::Value
+impl flezha_runner::Routed
+pub fn flezha_runner::Routed::from_tool(&[flezha_runner::Callable], &str, serde_json::value::Value) -> core::result::Result<Self, flz_transport::errors::FlezhaError>
+impl core::clone::Clone for flezha_runner::Routed
+pub fn flezha_runner::Routed::clone(&self) -> flezha_runner::Routed
+impl core::cmp::PartialEq for flezha_runner::Routed
+pub fn flezha_runner::Routed::eq(&self, &flezha_runner::Routed) -> bool
+impl core::default::Default for flezha_runner::Routed
+pub fn flezha_runner::Routed::default() -> flezha_runner::Routed
+impl core::fmt::Debug for flezha_runner::Routed
+pub fn flezha_runner::Routed::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+impl core::marker::StructuralPartialEq for flezha_runner::Routed
+impl serde_core::ser::Serialize for flezha_runner::Routed
+pub fn flezha_runner::Routed::serialize<S: serde_core::ser::Serializer>(&self, S) -> core::result::Result<<S as serde_core::ser::Serializer>::Ok, <S as serde_core::ser::Serializer>::Error>
+impl<'de> serde_core::de::Deserialize<'de> for flezha_runner::Routed
+pub fn flezha_runner::Routed::deserialize<D: serde_core::de::Deserializer<'de>>(D) -> core::result::Result<Self, <D as serde_core::de::Deserializer>::Error>
+impl core::marker::Freeze for flezha_runner::Routed
+impl core::marker::Send for flezha_runner::Routed
+impl core::marker::Sync for flezha_runner::Routed
+impl core::marker::Unpin for flezha_runner::Routed
+impl core::marker::UnsafeUnpin for flezha_runner::Routed
+impl core::panic::unwind_safe::RefUnwindSafe for flezha_runner::Routed
+impl core::panic::unwind_safe::UnwindSafe for flezha_runner::Routed
+impl<T, U> core::convert::Into<U> for flezha_runner::Routed where U: core::convert::From<T>
+pub fn flezha_runner::Routed::into(self) -> U
+impl<T, U> core::convert::TryFrom<U> for flezha_runner::Routed where U: core::convert::Into<T>
+pub type flezha_runner::Routed::Error = core::convert::Infallible
+pub fn flezha_runner::Routed::try_from(U) -> core::result::Result<T, <T as core::convert::TryFrom<U>>::Error>
+impl<T, U> core::convert::TryInto<U> for flezha_runner::Routed where U: core::convert::TryFrom<T>
+pub type flezha_runner::Routed::Error = <U as core::convert::TryFrom<T>>::Error
+pub fn flezha_runner::Routed::try_into(self) -> core::result::Result<U, <U as core::convert::TryFrom<T>>::Error>
+impl<T> alloc::borrow::ToOwned for flezha_runner::Routed where T: core::clone::Clone
+pub type flezha_runner::Routed::Owned = T
+pub fn flezha_runner::Routed::clone_into(&self, &mut T)
+pub fn flezha_runner::Routed::to_owned(&self) -> T
+impl<T> core::any::Any for flezha_runner::Routed where T: 'static + ?core::marker::Sized
+pub fn flezha_runner::Routed::type_id(&self) -> core::any::TypeId
+impl<T> core::borrow::Borrow<T> for flezha_runner::Routed where T: ?core::marker::Sized
+pub fn flezha_runner::Routed::borrow(&self) -> &T
+impl<T> core::borrow::BorrowMut<T> for flezha_runner::Routed where T: ?core::marker::Sized
+pub fn flezha_runner::Routed::borrow_mut(&mut self) -> &mut T
+impl<T> core::clone::CloneToUninit for flezha_runner::Routed where T: core::clone::Clone
+pub unsafe fn flezha_runner::Routed::clone_to_uninit(&self, *mut u8)
+impl<T> core::convert::From<T> for flezha_runner::Routed
+pub fn flezha_runner::Routed::from(T) -> T
+impl<T> crossbeam_epoch::atomic::Pointable for flezha_runner::Routed
+pub type flezha_runner::Routed::Init = T
+pub const flezha_runner::Routed::ALIGN: usize
+pub unsafe fn flezha_runner::Routed::deref<'a>(usize) -> &'a T
+pub unsafe fn flezha_runner::Routed::deref_mut<'a>(usize) -> &'a mut T
+pub unsafe fn flezha_runner::Routed::drop(usize)
+pub unsafe fn flezha_runner::Routed::init(<T as crossbeam_epoch::atomic::Pointable>::Init) -> usize
+impl<T> flezha_runner::tasklet::change::JournalValue for flezha_runner::Routed where T: serde_core::ser::Serialize + serde_core::de::DeserializeOwned
+pub fn flezha_runner::Routed::from_journal_bytes(&[u8]) -> core::result::Result<Self, alloc::string::String>
+pub fn flezha_runner::Routed::to_journal_bytes(&self) -> core::result::Result<alloc::vec::Vec<u8>, alloc::string::String>
+impl<T> serde_core::de::DeserializeOwned for flezha_runner::Routed where T: for<'de> serde_core::de::Deserialize<'de>
+impl<T> tracing::instrument::Instrument for flezha_runner::Routed
+impl<T> tracing::instrument::WithSubscriber for flezha_runner::Routed
 pub struct flezha_runner::SendOpts
 impl flezha_runner::SendOpts
 pub fn flezha_runner::SendOpts::key(self, impl core::convert::Into<alloc::string::String>) -> Self

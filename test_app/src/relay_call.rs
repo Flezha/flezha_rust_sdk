@@ -15,12 +15,15 @@
 //!   from a turn and reading the outcome as its next turn.
 //! - `call_orders_steps`: `call_orders` as a durable `:per_input` session, so
 //!   `order_ask`'s channel ends only in the call.
+//! - `call_router`: routes each `<relay>:<text>` turn to that relay's `in`,
+//!   which only a `call_pricing` relay may be; each outcome line ends with the
+//!   tools `ctx.callable()` reads.
 //!
 //! Every outcome is written to an output as one line,
 //! `<request>=ok:<answer>@<target>/<created>` or
 //! `<request>=error:<code>@<target>/<created>`.
 
-use flezha_runner::{CallTarget, Response};
+use flezha_runner::{CallTarget, Response, Routed};
 
 use crate::*;
 
@@ -85,8 +88,65 @@ impl Relay for CallPricingRelay {
     }
     fn channels(c: &ChannelBuilder) {
         c.input::<String>("in")
+            .describe("Prices a request")
             .into::<PricingQuote>()
             .output_named("quotes");
+    }
+}
+
+// -- call_router ----------------------------------------------------------------
+
+#[derive(Default)]
+struct RouterAsk;
+#[flezha_runner::tasklet(name = "router_ask")]
+impl Tasklet for RouterAsk {
+    type Input = String;
+    type Output = Routed;
+    fn run(&mut self, input: String, ctx: &mut Ctx<'_, Self>) -> Result<(), TaskletError> {
+        let relay = input.split(':').next().unwrap_or_default().to_string();
+        ctx.emit(Routed {
+            relay,
+            channel: "in".into(),
+            value: input.into(),
+            ..Routed::default()
+        })
+    }
+}
+
+#[derive(Default)]
+struct RouterAnswer;
+#[flezha_runner::tasklet(name = "router_answer")]
+impl Tasklet for RouterAnswer {
+    type Input = Response<Routed, String>;
+    type Output = String;
+    fn run(
+        &mut self,
+        input: Response<Routed, String>,
+        ctx: &mut Ctx<'_, Self>,
+    ) -> Result<(), TaskletError> {
+        let line = Response {
+            request: input.request.value.as_str().unwrap_or_default().to_string(),
+            result: input.result,
+            target: input.target,
+            created: input.created,
+        };
+        let tools: Vec<String> = ctx.callable().into_iter().map(|c| c.name).collect();
+        ctx.emit(format!("{} tools={}", render(&line), tools.join(",")))
+    }
+}
+
+pub(crate) struct CallRouterRelay;
+impl Relay for CallRouterRelay {
+    fn factory_id() -> &'static str {
+        "call_router"
+    }
+    fn channels(c: &ChannelBuilder) {
+        c.input::<String>("in")
+            .into::<RouterAsk>()
+            .named("route")
+            .call::<String>(CallTarget::routed(["call_pricing"]), DEADLINE_MS)
+            .into::<RouterAnswer>()
+            .output_named("routed");
     }
 }
 
@@ -342,6 +402,10 @@ pub(crate) fn call_step(s: Stream<'_, String>, role: &str, link: &str) -> bool {
         "call_factory" => (CallTarget::factory(arg), 500),
         "call_factory_nocreate" => (CallTarget::factory(arg).create(false), 500),
         "call_deadline" => (CallTarget::id("pricing"), arg.parse().expect("a deadline")),
+        "call_routed" => (
+            CallTarget::routed(arg.split(',').filter(|f| !f.is_empty())),
+            500,
+        ),
         _ => return false,
     };
     let response = s.call::<String>(target, deadline);

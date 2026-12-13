@@ -198,6 +198,11 @@ pub(crate) trait EmitSink {
         false
     }
 
+    /// The factory of the relay this emitter belongs to, `""` outside one.
+    fn factory_id(&self) -> &str {
+        ""
+    }
+
     /// Ask to end the instance with `result`. An output that runs no instance
     /// has nothing to end.
     fn complete(&mut self, _result: Vec<u8>) -> Result<(), TaskletError> {
@@ -378,6 +383,14 @@ impl<'a, S: Tasklet> Ctx<'a, S> {
         let ordinal = self.stable_id_ordinal.get();
         self.stable_id_ordinal.set(ordinal + 1);
         StableId::derive(self.cell_identity, self.invocation_seq, ordinal)
+    }
+
+    /// The channels this relay's routed call ends may reach, in the shape
+    /// `tools/list` on the controller's MCP endpoint gives them. Read from the
+    /// runner's copy, which the controller keeps current, so it never waits.
+    pub fn callable(&self) -> Vec<crate::Callable> {
+        let entries = flz_core::call::callable_of(self.emitter.factory_id());
+        serde_json::from_str(&entries).unwrap_or_default()
     }
 
     /// Ask the controller for a new steps instance of `factory_id`, under an

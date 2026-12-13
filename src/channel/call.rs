@@ -1,5 +1,6 @@
-//! A graph's call to another relay: where it goes ([`CallTarget`]) and the
-//! outcome that comes back on the Response channel ([`Response`]).
+//! A graph's call to another relay: where it goes ([`CallTarget`], or for a
+//! routed end the [`Routed`] envelope each value carries) and the outcome
+//! that comes back on the Response channel ([`Response`]).
 
 use std::any::Any;
 use std::sync::Arc;
@@ -16,6 +17,7 @@ pub struct CallTarget {
     pub(crate) create: bool,
     pub(crate) channel: Option<String>,
     pub(crate) answer_channel: Option<String>,
+    pub(crate) only: Option<Vec<String>>,
 }
 
 impl CallTarget {
@@ -27,6 +29,7 @@ impl CallTarget {
             create: true,
             channel: None,
             answer_channel: None,
+            only: None,
         }
     }
 
@@ -40,6 +43,21 @@ impl CallTarget {
             create: true,
             channel: None,
             answer_channel: None,
+            only: None,
+        }
+    }
+
+    /// A routed end: each value is a [`Routed`] naming its own relay and entry
+    /// channel, which must be an instance of one of the factories in `only`
+    /// (at most 32). A routed call starts no instance.
+    pub fn routed<I: Into<String>>(only: impl IntoIterator<Item = I>) -> Self {
+        Self {
+            target: None,
+            factory: None,
+            create: false,
+            channel: None,
+            answer_channel: None,
+            only: Some(only.into_iter().map(Into::into).collect()),
         }
     }
 
@@ -61,6 +79,114 @@ impl CallTarget {
     pub fn answer_channel(mut self, channel: impl Into<String>) -> Self {
         self.answer_channel = Some(channel.into());
         self
+    }
+}
+
+/// One request of a routed end: the relay and entry channel it goes to, the
+/// key that chooses a partition group's member, and the value, which is all
+/// the call sends. It (de)serializes as its value, so a
+/// `Response<Routed, A>`'s request holds the value it sent.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Routed {
+    pub relay: String,
+    pub channel: String,
+    pub key: Option<String>,
+    pub value: serde_json::Value,
+}
+
+impl serde::Serialize for Routed {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.value.serialize(serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for Routed {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = serde_json::Value::deserialize(deserializer)?;
+        Ok(Self {
+            value,
+            ..Self::default()
+        })
+    }
+}
+
+/// One channel a routed end may reach, in the shape `tools/list` on the
+/// controller's MCP endpoint gives it, with its factory, its channel and the
+/// argument holding the request value (`None`: the value's properties sit
+/// beside `relay` and `key`).
+#[derive(Debug, Clone, PartialEq, serde::Deserialize)]
+pub struct Callable {
+    pub name: String,
+    pub description: String,
+    #[serde(rename = "inputSchema")]
+    pub input_schema: serde_json::Value,
+    pub factory: String,
+    pub channel: String,
+    pub argument: Option<String>,
+}
+
+impl Routed {
+    /// The bytes a call sends, as a plain output writes its value: a text
+    /// value as it stands, anything else as JSON.
+    pub(crate) fn payload(&self) -> Vec<u8> {
+        match &self.value {
+            serde_json::Value::String(text) => text.as_bytes().to_vec(),
+            value => value.to_string().into_bytes(),
+        }
+    }
+
+    /// A sent request read back from its bytes: their JSON, else their text.
+    pub(crate) fn sent(bytes: Vec<u8>) -> Self {
+        let value = serde_json::from_slice(&bytes).unwrap_or_else(|_| {
+            serde_json::Value::String(String::from_utf8_lossy(&bytes).into_owned())
+        });
+        Self {
+            value,
+            ..Self::default()
+        }
+    }
+
+    /// The request a model's tool call names: the entry of `callable` called
+    /// `name`, its `arguments` split into relay, key and value as the MCP
+    /// endpoint splits them. A name `callable` does not hold is
+    /// `relay.not_allowed`.
+    pub fn from_tool(
+        callable: &[Callable],
+        name: &str,
+        arguments: serde_json::Value,
+    ) -> Result<Self, FlezhaError> {
+        let entry = callable
+            .iter()
+            .find(|entry| entry.name == name)
+            .ok_or_else(|| {
+                let mut only: Vec<&str> = Vec::new();
+                for entry in callable {
+                    if !only.contains(&entry.factory.as_str()) {
+                        only.push(&entry.factory);
+                    }
+                }
+                flz_core::Code::RelayNotAllowed
+                    .with([("target", name.into()), ("only", only.join(", ").into())])
+            })?;
+        let mut arguments = match arguments {
+            serde_json::Value::Object(arguments) => arguments,
+            _ => serde_json::Map::new(),
+        };
+        let mut text = |name: &str| match arguments.remove(name) {
+            Some(serde_json::Value::String(text)) => Some(text),
+            _ => None,
+        };
+        let (relay, key) = (text("relay").unwrap_or_default(), text("key"));
+        let value = match &entry.argument {
+            Some(argument) => arguments.remove(argument).unwrap_or_default(),
+            None => serde_json::Value::Object(arguments),
+        };
+        Ok(Self {
+            relay,
+            channel: entry.channel.clone(),
+            key,
+            value,
+        })
     }
 }
 
@@ -143,5 +269,50 @@ mod tests {
             decode_response(fixture.as_bytes()).expect("decodes");
         assert_eq!(response.request, "anna-42:hello");
         assert_eq!(response.result.expect("ok"), Usage { tokens: 812 });
+    }
+
+    fn tool(name: &str, channel: &str, argument: Option<&str>) -> Callable {
+        Callable {
+            name: name.into(),
+            description: String::new(),
+            input_schema: serde_json::json!({}),
+            factory: "pricing".into(),
+            channel: channel.into(),
+            argument: argument.map(Into::into),
+        }
+    }
+
+    /// A tool call splits as the MCP endpoint splits it, and a request
+    /// reads and writes as its value alone.
+    #[test]
+    fn a_tool_call_splits_into_relay_key_and_value() {
+        let callable = [
+            tool("pricing_quote", "quote", None),
+            tool("pricing_note", "note", Some("text")),
+        ];
+        let args = serde_json::json!({"relay": "pricing-eu", "key": "eu", "pair": "EURUSD"});
+        let routed = Routed::from_tool(&callable, "pricing_quote", args).expect("listed");
+        assert_eq!(
+            (routed.relay.as_str(), routed.channel.as_str()),
+            ("pricing-eu", "quote")
+        );
+        assert_eq!(routed.key.as_deref(), Some("eu"));
+        assert_eq!(routed.value, serde_json::json!({"pair": "EURUSD"}));
+        let note = serde_json::json!({"relay": "pricing-us", "text": "hi"});
+        let routed = Routed::from_tool(&callable, "pricing_note", note).expect("listed");
+        assert_eq!(serde_json::to_string(&routed).expect("JSON"), r#""hi""#);
+        let read: Routed = serde_json::from_str(r#""hi""#).expect("JSON");
+        assert_eq!(
+            (read.relay.as_str(), read.value),
+            ("", serde_json::json!("hi"))
+        );
+
+        let err = Routed::from_tool(&callable, "orders_take", serde_json::json!({}))
+            .expect_err("not listed");
+        assert_eq!(err.code, "relay.not_allowed");
+        assert_eq!(
+            (err.details["target"].as_str(), err.details["only"].as_str()),
+            (Some("orders_take"), Some("pricing"))
+        );
     }
 }

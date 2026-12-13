@@ -338,6 +338,7 @@ impl BuilderState {
         links.push(HostLink::Call(flz_core::host::HostCall {
             target: target.target,
             factory: target.factory,
+            only: target.only,
             deadline_ms,
             create: target.create,
             channel: target.channel,

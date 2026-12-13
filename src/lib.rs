@@ -56,8 +56,8 @@ pub use cell::timer::{TimerFiring, TimerKind};
 pub use cell::{RestoreError, RestoreInitPayload};
 pub use channel::builder::TopologyIssue;
 pub use channel::{
-    CallTarget, ChannelBuilder, EntryStream, Merge, MergeSource, OverflowPolicy, Response,
-    RetryPolicy, Stream,
+    CallTarget, Callable, ChannelBuilder, EntryStream, Merge, MergeSource, OverflowPolicy,
+    Response, RetryPolicy, Routed, Stream,
 };
 /// Administering the namespace a runner's connection proved.
 pub use control::{Control, ControlError, PluginSpec, RelaySpec, StartOutcome, StartResult};

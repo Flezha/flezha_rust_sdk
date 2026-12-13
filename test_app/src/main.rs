@@ -130,6 +130,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .register_factory(CallTurnSteps)?
         .register_factory(CallPricingRelay)?
         .register_factory(CallOrdersRelay)?
+        .register_factory(CallRouterRelay)?
         .register_factory(CallAgentSteps)?
         .register_factory(CallGatewayRelay)?
         .register_factory(CallToolSessionSteps)?

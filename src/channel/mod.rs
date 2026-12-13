@@ -12,5 +12,5 @@ mod route_latest;
 pub use builder::{
     ChannelBuilder, EntryStream, EntryTarget, Merge, MergeSource, NodeTarget, Stream, StreamTarget,
 };
-pub use call::{CallTarget, Response};
+pub use call::{CallTarget, Callable, Response, Routed};
 pub use flz_core::channel::*;

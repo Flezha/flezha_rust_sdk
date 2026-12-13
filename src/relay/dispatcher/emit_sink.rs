@@ -131,7 +131,13 @@ impl<'a> CellEmitSink<'a> {
         let now_ms = wall_now_ms();
         for (request, key) in requests {
             let bytes = serialize_contained(&sink.serializer, &descriptor.name, request.as_ref())?;
-            self.write_plugin_output(descriptor, bytes, meta.clone(), key, || now_ms)?;
+            let routed = end
+                .routed()
+                .then(|| request.downcast_ref::<crate::Routed>());
+            let routed = routed.flatten();
+            let route = routed.map(|r| (r.relay.as_str(), r.channel.as_str()));
+            let key = routed.map_or(key, |r| r.key.clone());
+            self.write_plugin_output(descriptor, bytes, meta.clone(), key, route, || now_ms)?;
         }
         Ok(())
     }
@@ -145,11 +151,19 @@ impl<'a> CellEmitSink<'a> {
         bytes: Vec<u8>,
         meta: Option<HashMap<String, String>>,
         key: Option<String>,
+        route: Option<(&str, &str)>,
         now_ms: impl FnOnce() -> u64,
     ) -> Result<(), TaskletError> {
         let mut meta = meta.unwrap_or_default();
         let reply_to = self.reply_to.as_ref();
-        end_stamps(descriptor, reply_to, key.as_deref(), now_ms, &mut meta);
+        end_stamps(
+            descriptor,
+            reply_to,
+            key.as_deref(),
+            route,
+            now_ms,
+            &mut meta,
+        );
         if let Some(captured) = self.effect_capture {
             push_effect_output(captured, &descriptor.name, key, meta, bytes);
             return Ok(());
@@ -213,7 +227,7 @@ impl<'a> EmitSink for CellEmitSink<'a> {
             (None, Some(sink)) => {
                 let bytes =
                     serialize_contained(&sink.serializer, &descriptor.name, value.as_ref())?;
-                self.write_plugin_output(descriptor, bytes, meta, key, wall_now_ms)
+                self.write_plugin_output(descriptor, bytes, meta, key, None, wall_now_ms)
             }
             _ => Ok(()),
         }
@@ -239,6 +253,12 @@ impl<'a> EmitSink for CellEmitSink<'a> {
 
     fn is_keyed(&self) -> bool {
         self.keyed
+    }
+
+    fn factory_id(&self) -> &str {
+        self.instance
+            .as_ref()
+            .map_or("", |inst| inst.topology.factory_id)
     }
 
     fn complete(&mut self, result: Vec<u8>) -> Result<(), TaskletError> {

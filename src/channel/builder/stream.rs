@@ -481,6 +481,12 @@ impl<'b, T: 'static + Send + Sync> Stream<'b, T, NodeTarget> {
 /// `output(...)` applies when the author supplies no serializer.
 pub(crate) fn default_plugin_serializer<T: serde::Serialize + Send + Sync + 'static>(
 ) -> crate::channel::PluginSerializeFn {
+    if std::any::TypeId::of::<T>() == std::any::TypeId::of::<crate::Routed>() {
+        return Arc::new(|val: &dyn Any| {
+            let routed = val.downcast_ref::<crate::Routed>();
+            routed.map_or_else(Vec::new, crate::Routed::payload)
+        });
+    }
     Arc::new(|val: &dyn Any| -> Vec<u8> {
         if let Some(bytes) = val.downcast_ref::<Vec<u8>>() {
             return bytes.clone();

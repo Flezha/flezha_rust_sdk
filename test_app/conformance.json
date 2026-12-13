@@ -159,7 +159,8 @@
       "call_agent",
       "call_gateway",
       "call_tool_session",
-      "call_orders_steps"
+      "call_orders_steps",
+      "call_router"
     ],
     "parts": [
       "part_echo",
