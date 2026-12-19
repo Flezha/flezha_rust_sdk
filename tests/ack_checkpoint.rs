@@ -296,8 +296,7 @@ fn with_buffer<R>(
 ) -> R {
     f(slot
         .flush_buffer
-        .lock()
-        .unwrap_or_else(|p| p.into_inner())
+        .lock_recover()
         .as_any_mut()
         .downcast_mut()
         .expect("a typed checkpoint buffer"))

@@ -2,10 +2,10 @@
 //! handout that guarantees an activation on it is answered exactly once.
 
 use std::any::TypeId;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 
 use super::{CellState, EdgeFacts, FlushWiring, TaskletDispatcherImpl};
-use crate::cell::flusher::{CellFlusher, FlushableBuffer, TypedBuffer};
+use crate::cell::flusher::{CellFlusher, FlushBuffer, TypedBuffer};
 use crate::cell::{CellSlot, TaskletDispatcher};
 use crate::channel::builder::BuildCellArgs;
 use crate::relay::topology::RelayTopology;
@@ -111,7 +111,7 @@ pub(super) fn flusher_registered<S: Tasklet>(records_effects: bool) -> bool {
 fn register_flusher<S: Tasklet>(
     parts: &flz_core::cell::SlotParts,
     prefix: &Option<Arc<flz_core::prefix::PrefixLedger>>,
-    flush_buffer: &Arc<Mutex<Box<dyn FlushableBuffer>>>,
+    flush_buffer: &Arc<FlushBuffer>,
     keeps_state: bool,
     records_effects: bool,
 ) -> Option<crate::cell::flusher::FlusherEntryId> {
@@ -192,10 +192,7 @@ pub fn build_cell_slot<S: Tasklet>(args: BuildCellArgs<'_>) -> Arc<CellSlot> {
         .tasklet(args.tasklet_id)
         .expect("build_cell_slot: tasklet id missing in topology");
 
-    let flush_buffer: Arc<Mutex<Box<dyn FlushableBuffer>>> = Arc::new(Mutex::new(Box::new(
-        TypedBuffer::<S>::default(),
-    )
-        as Box<dyn FlushableBuffer>));
+    let flush_buffer = FlushBuffer::new(Box::<TypedBuffer<S>>::default());
 
     let parts = flz_core::cell::slot_parts(
         args.instance_id.as_ref(),

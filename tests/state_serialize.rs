@@ -447,7 +447,7 @@ fn a_read_reflects_an_applied_but_unflushed_change_and_reports_a_seq_above_the_p
         "the reported seq is the Cell's next WAL seq — above every persisted one"
     );
     assert!(
-        !slot.flush_buffer.lock().unwrap().is_empty(),
+        !slot.flush_buffer.lock_recover().is_empty(),
         "the change is still buffered: the read reflected state ahead of the WAL"
     );
 }
@@ -469,7 +469,7 @@ fn a_read_leaves_the_cell_undrained_and_its_seq_unchanged() {
     dispatch_input(&handle, "noside-1", "input", b"1".to_vec(), &dummy_stream());
     assert!(
         wait_until(
-            || !slot.flush_buffer.lock().unwrap().is_empty(),
+            || !slot.flush_buffer.lock_recover().is_empty(),
             std::time::Duration::from_secs(5)
         ),
         "the dispatch must buffer a change to have something to preserve"
@@ -485,7 +485,7 @@ fn a_read_leaves_the_cell_undrained_and_its_seq_unchanged() {
         "reads do not consume seqs"
     );
     assert!(
-        !slot.flush_buffer.lock().unwrap().is_empty(),
+        !slot.flush_buffer.lock_recover().is_empty(),
         "reads do not drain the flush buffer"
     );
 }

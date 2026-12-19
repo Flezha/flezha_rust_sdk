@@ -21,7 +21,6 @@ use crate::relay::instance::RelayInstance;
 use crate::steps::StepsError;
 use crate::tasklet::ctx::{PartRoute, PartSource};
 use crate::tasklet::{Ctx, Tasklet, TaskletError};
-use crate::util::LockRecover;
 
 impl<S: Tasklet> TaskletDispatcherImpl<S> {
     /// Fresh per-invocation capture: `Some` where the Cell's record keeps the
