@@ -2,6 +2,9 @@
 
 Rust SDK for the Flezha runner platform.
 
+[Flezha](https://github.com/flezha/flezha) runs many lightweight, composable workers, called relays,
+in one distributed, durable runtime.
+
 **Support tier:**
 [tier 1](https://github.com/flezha/flezha/blob/main/docs/public/publishing/maturity.md#sdk-rust),
 run by the maintainer in a live deployment, passes the full conformance run in CI and is
