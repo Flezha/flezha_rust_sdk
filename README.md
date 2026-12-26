@@ -14,7 +14,7 @@ permanently supported.
 
 ```toml
 [dependencies]
-flezha_runner = "0.1.1"
+flezha_runner = "0.2.0"
 ```
 
 To work on the SDK itself, point Cargo at a checkout as
