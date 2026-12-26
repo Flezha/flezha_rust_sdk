@@ -28,7 +28,7 @@ error[E0521]: borrowed data escapes outside of function
 23 | fn declare(c: &ChannelBuilder) {
    |            -  - let's call the lifetime of this reference `'1`
    |            |
-   |            `c` is a reference that is only valid in the function body
+   |            `c` is only valid in the function body
 24 |     let stream = c.input::<String>("in").into::<PassTask>();
 25 |     *STASH.lock().unwrap() = Some(stream);
    |      ^^^^^^^^^^^^
